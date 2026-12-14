@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QNZ Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Poppins',sans-serif;background:#F3F4F6;color:#1F2937;line-height:1.6}
+:root{--primary:#7C3AED;--primary-dark:#5B21B6;--card:#fff;--border:#E5E7EB;--text-soft:#6B7280;--danger:#EF4444;--success:#10B981;--radius:12px}
+button{cursor:pointer;font-family:inherit;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:13px;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(124,58,237,.1)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;font-weight:600;font-size:12.5px;transition:.2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-soft{background:#F3F4F6;color:#1F2937}
+.btn-sm{padding:6px 12px;font-size:11px}
+.card{background:#fff;border-radius:var(--radius);padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
+.label{font-size:11px;font-weight:600;color:var(--text-soft);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:.4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row > *{flex:1;min-width:150px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.head h2{font-size:18px}
+
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,#7C3AED,#5B21B6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}
+.login-box{background:#fff;border-radius:20px;padding:36px 26px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.lock-icon{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#A78BFA);color:#fff;display:grid;place-items:center;font-size:32px;margin:0 auto 16px;box-shadow:0 8px 24px rgba(124,58,237,.4)}
+.login-box h1{font-size:20px;margin-bottom:4px}
+.login-box p{font-size:12px;color:var(--text-soft);margin-bottom:22px}
+.login-box input{text-align:center;font-size:15px;letter-spacing:2px;font-weight:600;padding:14px;font-family:monospace;margin-bottom:12px}
+.login-box .btn{width:100%;justify-content:center;padding:13px}
+.err{color:var(--danger);font-size:12px;margin-top:10px;min-height:16px;font-weight:500;text-align:center}
+.login-hint{font-size:10.5px;color:#9CA3AF;margin-top:14px;line-height:1.6}
+
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:linear-gradient(180deg,#1F1F2F,#2A2A40);color:#E5E7EB;padding:20px 14px;overflow-y:auto;z-index:50}
+.sidebar .brand{display:flex;align-items:center;gap:10px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand-icon{width:36px;height:36px;border-radius:10px;background:var(--primary);display:grid;place-items:center;font-size:18px}
+.sidebar h3{font-size:14px;color:#fff;line-height:1.2}
+.sidebar small{color:#9CA3AF;font-size:10px;display:block}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#D1D5DB;font-size:13px;margin-bottom:2px;transition:.2s;cursor:pointer;font-weight:500}
+.nav-item:hover,.nav-item.active{background:var(--primary);color:#fff}
+.nav-item .ic{width:20px;text-align:center;font-size:15px}
+.logout-btn{margin-top:20px;padding:11px;border-radius:8px;background:rgba(239,68,68,.15);color:#FCA5A5;text-align:center;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.logout-btn:hover{background:rgba(239,68,68,.3)}
+main{margin-left:240px;padding:24px;min-height:100vh}
+@media (max-width:768px){
+  .sidebar{position:fixed;bottom:0;top:auto;left:0;right:0;width:100%;height:auto;padding:8px 6px;display:flex;gap:2px;overflow-x:auto;background:#1F1F2F}
+  .sidebar .brand,.sidebar small,.logout-btn{display:none}
+  .nav-item{flex-direction:column;font-size:9px;padding:6px 6px;min-width:62px;text-align:center;gap:3px}
+  .nav-item .ic{font-size:17px}
+  main{margin-left:0;padding:14px;padding-bottom:100px}
+  .head h2{font-size:16px}
+}
+.section{display:none}
+.section.active{display:block;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--text-soft);font-weight:600;font-size:11px;text-transform:uppercase;background:#F9FAFB}
+tr:hover{background:#FAFAFB}
+.cover-thumb{width:40px;height:56px;border-radius:6px;object-fit:cover;background:#DDD;display:block}
+.chip{padding:3px 9px;border-radius:999px;font-size:10px;font-weight:600;display:inline-block}
+.chip-on{background:#D1FAE5;color:#065F46}
+.chip-off{background:#FEE2E2;color:#991B1B}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:200;overflow-y:auto}
+.modal.show{display:flex}
+.modal-box{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;position:relative;margin:auto}
+.modal-box h3{font-size:16px;margin-bottom:16px;padding-right:30px}
+.modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:#F3F4F6;display:grid;place-items:center;font-size:16px}
+.toggle{width:44px;height:24px;border-radius:999px;background:#D1D5DB;position:relative;cursor:pointer;transition:.2s;display:inline-block}
+.toggle.on{background:var(--success)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on::after{left:22px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1F2937;color:#fff;padding:11px 20px;border-radius:999px;font-size:13px;z-index:9999;opacity:0;transition:.3s;pointer-events:none;font-weight:500;max-width:90%}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.upload-zone{border:2px dashed var(--border);border-radius:10px;padding:16px;text-align:center;font-size:12px;color:var(--text-soft);cursor:pointer;transition:.2s;margin-bottom:8px}
+.upload-zone:hover{border-color:var(--primary);background:#FAF5FF}
+</style>
+</head>
+<body>
+
+<!-- Error catcher to prevent white screen -->
+<div id="globalError" style="display:none; padding:20px; background:#FEE2E2; color:#991B1B; font-family:sans-serif; margin:20px; border-radius:10px; border:2px solid #EF4444;"></div>
+
+<script type="module">
+// ==================== ERROR CATCHER ====================
+window.addEventListener('error', function(e) {
+  const errBox = document.getElementById('globalError');
+  if (errBox) {
+    errBox.style.display = 'block';
+    errBox.innerHTML = `<h3>Code Crash Detected!</h3>
+      <p style="font-size:14px;margin-top:8px"><b>Error:</b> ${e.message}</p>
+      <p style="font-size:12px;color:#7F1D1D;margin-top:8px">Location: ${e.filename?.split('/').pop() || 'unknown'} : line ${e.lineno}</p>
+      <p style="margin-top:10px;font-size:12px">Agar aapko yeh dikh raha hai, toh screenshot le kar developer ko bhejein.</p>`;
+  }
+});
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, set, get, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+// ==================== FIREBASE CONFIG ====================
+const firebaseConfig = {
+  apiKey: "AIzaSyCE9mranpgzhrLvR6H5PVLJQ8NFqZZMuZE",
+  authDomain: "novel-zone-3574.firebaseapp.com",
+  databaseURL: "https://novel-zone-3574-default-rtdb.firebaseio.com",
+  projectId: "novel-zone-3574",
+  storageBucket: "novel-zone-3574.firebasestorage.app",
+  messagingSenderId: "1050634898440",
+  appId: "1:1050634898440:web:fd0bf62dd8d9a1670c95bd",
+  measurementId: "G-LQ35J18BZD"
+};
+
+// Initialize Firebase
+let app, auth, db, storage;
+try {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getDatabase(app);
+  storage = getStorage(app);
+} catch (e) {
+  document.body.innerHTML = `<div style="padding:20px; color:red; font-family:sans-serif;">
+    <h2>Firebase Initialization Failed</h2>
+    <p>${e.message}</p>
+    <p style="margin-top:10px">Check your Firebase Config (API Key, Database URL, etc.)</p>
+  </div>`;
+  throw e;
+}
+
+// ==================== SECRET CODE ====================
+const ADMIN_CODE = "TEAMVIRT3X";
+
+function toast(msg){
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className='toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.classList.remove('show'), 3000);
+}
+
+// ==================== LOGIN ====================
+function renderLogin() {
+  const d = document.createElement('div');
+  d.id = 'loginScreen';
+  d.innerHTML = `
+    <div class="login-box">
+      <div class="lock-icon">🔒</div>
+      <h1>QNZ Admin</h1>
+      <p>Enter Secret Access Code</p>
+      <input type="password" id="secretCode" placeholder="••••••••" autocomplete="off" spellcheck="false">
+      <button class="btn btn-primary" onclick="attemptLogin()">Unlock Panel</button>
+      <div class="err" id="loginErr"></div>
+      <div class="login-hint">
+        Authorized personnel only.<br>
+        Powered by Qaddus Novel Zone
+      </div>
+    </div>
+  `;
+  document.body.appendChild(d);
+  setTimeout(() => document.getElementById('secretCode').focus(), 200);
+  document.getElementById('secretCode').addEventListener('keydown', e => {
+    if (e.key === 'Enter') attemptLogin();
+  });
+}
+
+async function attemptLogin() {
+  const code = document.getElementById('secretCode').value.trim();
+  const err = document.getElementById('loginErr');
+  err.style.color = 'var(--danger)';
+  err.textContent = '';
+  
+  if (!code) {
+    err.textContent = 'Please enter the access code';
+    return;
+  }
+
+  if (code !== ADMIN_CODE) {
+    err.textContent = '❌ Invalid access code';
+    document.getElementById('secretCode').value = '';
+    return;
+  }
+
+  err.style.color = 'var(--primary)';
+  err.textContent = '⏳ Authenticating...';
+  
+  try {
+    const cred = await signInAnonymously(auth);
+    console.log('Anonymous auth success:', cred.user.uid);
+    err.textContent = '✅ Loading...';
+    setTimeout(() => {
+      const ls = document.getElementById('loginScreen');
+      if (ls) ls.remove();
+      showApp();
+    }, 300);
+  } catch(e) {
+    console.error('Auth error:', e);
+    err.style.color = 'var(--danger)';
+    if (e.code === 'auth/operation-not-allowed' || e.message.includes('admin-restricted')) {
+      err.innerHTML = `❌ <b>Anonymous Auth is NOT enabled!</b><br><br>
+        <small>Firebase Console → Authentication → Sign-in method → Enable <b>Anonymous</b></small>`;
+    } else if (e.code === 'auth/api-key-not-valid') {
+      err.innerHTML = `❌ <b>Invalid API Key!</b><br><br>
+        <small>Your API key in config is wrong.</small>`;
+    } else {
+      err.textContent = '❌ Auth error: ' + e.message;
+    }
+  }
+}
+
+// ==================== MAIN APP ====================
+function showApp() {
+  const appEl = document.createElement('div');
+  appEl.id = 'app'; appEl.style.display = 'block';
+  appEl.innerHTML = `
+    <nav class="sidebar">
+      <div class="brand"><div class="brand-icon">📚</div><div><h3>QNZ Admin</h3><small>Qaddus Novel Zone</small></div></div>
+      <div class="nav-item active" data-s="dashboard" onclick="showSection('dashboard')"><span class="ic">📊</span> Dashboard</div>
+      <div class="nav-item" data-s="novels" onclick="showSection('novels')"><span class="ic">📚</span> Novels</div>
+      <div class="nav-item" data-s="categories" onclick="showSection('categories')"><span class="ic">🏷️</span> Categories</div>
+      <div class="nav-item" data-s="users" onclick="showSection('users')"><span class="ic">👥</span> Users</div>
+      <div class="nav-item" data-s="chat" onclick="showSection('chat')"><span class="ic">💬</span> Chat</div>
+      <div class="nav-item" data-s="reviews" onclick="showSection('reviews')"><span class="ic">⭐</span> Reviews</div>
+      <div class="nav-item" data-s="whatsapp" onclick="showSection('whatsapp')"><span class="ic">📱</span> WhatsApp</div>
+      <div class="nav-item" data-s="branding" onclick="showSection('branding')"><span class="ic">🎨</span> Branding</div>
+      <div class="nav-item" data-s="pages" onclick="showSection('pages')"><span class="ic">📄</span> Pages</div>
+      <div class="nav-item" data-s="notifications" onclick="showSection('notifications')"><span class="ic">🔔</span> Notifs</div>
+      <div class="nav-item" data-s="settings" onclick="showSection('settings')"><span class="ic">⚙️</span> Settings</div>
+      <div class="logout-btn" onclick="logoutAdmin()">🚪 Logout</div>
+    </nav>
+    <main>
+      <div class="section active" id="sec-dashboard">
+        <div class="head"><h2>📊 Dashboard</h2></div>
+        <div id="dashStats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:20px"></div>
+        <div class="card"><h3 style="margin-bottom:12px;font-size:14px">Recent Novels</h3><div id="dashRecent"></div></div>
+      </div>
+      <div class="section" id="sec-novels">
+        <div class="head"><h2>📚 Novels</h2><button class="btn btn-primary" onclick="openNovelEditor()">+ Add Novel</button></div>
+        <div class="card" id="novelsTable"></div>
+      </div>
+      <div class="section" id="sec-categories">
+        <div class="head"><h2>🏷️ Categories</h2><button class="btn btn-primary" onclick="openCatEditor()">+ Add Category</button></div>
+        <div class="card" id="catsTable"></div>
+      </div>
+      <div class="section" id="sec-users">
+        <div class="head"><h2>👥 Users</h2></div>
+        <div class="card" id="usersTable"></div>
+      </div>
+      <div class="section" id="sec-chat">
+        <div class="head"><h2>💬 Community Chat</h2><button class="btn btn-danger" onclick="clearChat()">🗑 Clear All</button></div>
+        <div class="card" id="chatTable"></div>
+      </div>
+      <div class="section" id="sec-reviews">
+        <div class="head"><h2>⭐ Reviews</h2></div>
+        <div class="card" id="reviewsTable"></div>
+      </div>
+      <div class="section" id="sec-whatsapp">
+        <div class="head"><h2>📱 WhatsApp Popup</h2></div>
+        <div class="card">
+          <div class="row" style="margin-bottom:14px">
+            <div style="flex:0 0 auto"><label class="label">Enable Popup</label><div id="waToggle" class="toggle" onclick="toggleWa()"></div></div>
+          </div>
+          <label class="label">Channel Link</label>
+          <input id="waLink" placeholder="https://whatsapp.com/channel/...">
+          <br>
+          <label class="label">Title (English)</label>
+          <input id="waTitleEn" placeholder="Join Our WhatsApp Channel">
+          <br>
+          <label class="label">Title (Urdu)</label>
+          <input id="waTitleUr" dir="rtl" placeholder="واٹس ایپ چینل جوائن کریں">
+          <br>
+          <label class="label">Message (English)</label>
+          <textarea id="waMsgEn" rows="2" placeholder="Get latest updates..."></textarea>
+          <br>
+          <label class="label">Message (Urdu)</label>
+          <textarea id="waMsgUr" rows="2" dir="rtl"></textarea>
+          <br>
+          <button class="btn btn-primary" onclick="saveWa()">💾 Save</button>
+        </div>
+      </div>
+      <div class="section" id="sec-branding">
+        <div class="head"><h2>🎨 App Branding</h2></div>
+        <div class="card">
+          <label class="label">App Name</label>
+          <input id="cfgAppName" placeholder="Qaddus Novel Zone">
+          <br>
+          <label class="label">Tagline</label>
+          <input id="cfgTagline" placeholder="Stories That Touch Your Heart ♡">
+          <br>
+          <label class="label">Logo URL</label>
+          <input id="cfgLogo" placeholder="https://...">
+          <br>
+          <label class="label">Favicon URL</label>
+          <input id="cfgFavicon" placeholder="https://...">
+          <br>
+          <label class="label">Primary Color</label>
+          <input id="cfgPrimary" type="color" value="#7C3AED" style="height:44px;padding:4px">
+          <br>
+          <button class="btn btn-primary" onclick="saveBranding()">💾 Save</button>
+        </div>
+      </div>
+      <div class="section" id="sec-pages">
+        <div class="head"><h2>📄 Static Pages</h2></div>
+        <div class="card">
+          <label class="label">About Us (English)</label><textarea id="pageAboutEn" rows="3"></textarea>
+          <br>
+          <label class="label">About Us (Urdu)</label><textarea id="pageAboutUr" rows="3" dir="rtl"></textarea>
+          <br>
+          <label class="label">Contact Us (English)</label><textarea id="pageContactEn" rows="3"></textarea>
+          <br>
+          <label class="label">Contact Us (Urdu)</label><textarea id="pageContactUr" rows="3" dir="rtl"></textarea>
+          <br>
+          <label class="label">Privacy Policy (English)</label><textarea id="pagePrivacyEn" rows="3"></textarea>
+          <br>
+          <label class="label">Privacy Policy (Urdu)</label><textarea id="pagePrivacyUr" rows="3" dir="rtl"></textarea>
+          <br>
+          <button class="btn btn-primary" onclick="savePages()">💾 Save</button>
+        </div>
+      </div>
+      <div class="section" id="sec-notifications">
+        <div class="head"><h2>🔔 Send Notification</h2></div>
+        <div class="card">
+          <label class="label">Title</label>
+          <input id="notifTitle" placeholder="New Novel Added!">
+          <br>
+          <label class="label">Message</label>
+          <textarea id="notifMsg" rows="3"></textarea>
+          <br>
+          <button class="btn btn-primary" onclick="sendNotification()">📢 Send Notification</button>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px;font-size:14px">Notification History</h3>
+          <div id="notifHistory"></div>
+        </div>
+      </div>
+      <div class="section" id="sec-settings">
+        <div class="head"><h2>⚙️ Settings</h2></div>
+        <div class="card">
+          <div class="row" style="margin-bottom:14px">
+            <div><label class="label">Maintenance Mode</label><div id="maintToggle" class="toggle" onclick="this.classList.toggle('on')"></div></div>
+            <div><label class="label">Chat Enabled</label><div id="chatToggle" class="toggle" onclick="this.classList.toggle('on')"></div></div>
+            <div><label class="label">Signup Enabled</label><div id="signupToggle" class="toggle" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+        </div>
+      </div>
+    </main>
+    <div class="modal" id="editModal"></div>
+  `;
+  document.body.appendChild(appEl);
+  loadAllSettings();
+  loadDashboard();
+}
+
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('sec-'+name);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.toggle('active', n.dataset.s === name));
+  if (name === 'novels') loadNovels();
+  if (name === 'categories') loadCats();
+  if (name === 'users') loadUsers();
+  if (name === 'chat') loadChat();
+  if (name === 'reviews') loadReviews();
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'notifications') loadNotifHistory();
+  window.scrollTo(0,0);
+}
+
+// ==================== DASHBOARD ====================
+async function loadDashboard() {
+  const stats = document.getElementById('dashStats');
+  try {
+    const [nS, uS, cS, rS] = await Promise.all([
+      get(ref(db, 'novels')), get(ref(db, 'users')),
+      get(ref(db, 'communityChat')), get(ref(db, 'reviews'))
+    ]);
+    let nc=0,uc=0,cc=0,rc=0;
+    nS.forEach(()=>nc++); uS.forEach(()=>uc++); cS.forEach(()=>cc++);
+    rS.forEach(c=>c.forEach(()=>rc++));
+    stats.innerHTML = `
+      <div class="card" style="text-align:center;margin:0"><div style="font-size:26px">📚</div><div style="font-size:22px;font-weight:700;color:var(--primary)">${nc}</div><div style="font-size:11px;color:var(--text-soft)">Novels</div></div>
+      <div class="card" style="text-align:center;margin:0"><div style="font-size:26px">👥</div><div style="font-size:22px;font-weight:700;color:var(--primary)">${uc}</div><div style="font-size:11px;color:var(--text-soft)">Users</div></div>
+      <div class="card" style="text-align:center;margin:0"><div style="font-size:26px">💬</div><div style="font-size:22px;font-weight:700;color:var(--primary)">${cc}</div><div style="font-size:11px;color:var(--text-soft)">Messages</div></div>
+      <div class="card" style="text-align:center;margin:0"><div style="font-size:26px">⭐</div><div style="font-size:22px;font-weight:700;color:var(--primary)">${rc}</div><div style="font-size:11px;color:var(--text-soft)">Reviews</div></div>`;
+    const all=[]; nS.forEach(c=>all.push({id:c.key,...c.val()}));
+    all.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    document.getElementById('dashRecent').innerHTML = all.slice(0,5).map(n=>`
+      <div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+        <img class="cover-thumb" src="${n.cover||''}" onerror="this.style.background='#DDD'">
+        <div style="flex:1"><div style="font-weight:600;font-size:13px">${n.title}</div><div style="font-size:11px;color:var(--text-soft)">${n.author||''}</div></div>
+        <span class="chip ${n.published!==false?'chip-on':'chip-off'}">${n.published!==false?'Published':'Draft'}</span>
+      </div>`).join('') || '<p style="color:var(--text-soft);font-size:13px">No novels yet</p>';
+  } catch(e) { console.error(e); stats.innerHTML = '<p style="color:var(--danger)">Error loading stats</p>'; }
+}
+
+// ==================== NOVELS ====================
+async function loadNovels() {
+  const el = document.getElementById('novelsTable');
+  el.innerHTML = '<p style="color:var(--text-soft)">Loading...</p>';
+  try {
+    const snap = await get(ref(db, 'novels'));
+    const rows = []; snap.forEach(c => rows.push({ id: c.key, ...c.val() }));
+    rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    if (!rows.length) { el.innerHTML = '<p style="color:var(--text-soft)">No novels yet</p>'; return; }
+    el.innerHTML = `<div style="overflow-x:auto"><table>
+      <thead><tr><th>Cover</th><th>Title</th><th>Author</th><th>Ch</th><th>Views</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${rows.map(n=>`
+        <tr>
+          <td><img class="cover-thumb" src="${n.cover||''}" onerror="this.style.background='#DDD'"></td>
+          <td style="font-weight:600">${n.title||''}</td>
+          <td>${n.author||''}</td>
+          <td>${(n.chapters||[]).length}</td>
+          <td>${n.views||0}</td>
+          <td><span class="chip ${n.published!==false?'chip-on':'chip-off'}">${n.published!==false?'Published':'Draft'}</span></td>
+          <td>
+            <button class="btn btn-soft btn-sm" onclick="openNovelEditor('${n.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteNovel('${n.id}')">Del</button>
+          </td>
+        </tr>`).join('')}</tbody></table></div>`;
+  } catch(e) { el.innerHTML = '<p style="color:var(--danger)">Error: '+e.message+'</p>'; }
+}
+
+async function deleteNovel(id) {
+  if (!confirm('Delete this novel?')) return;
+  await remove(ref(db, 'novels/'+id));
+  toast('Novel deleted ✓');
+  loadNovels();
+}
+
+async function openNovelEditor(id) {
+  let novel = { title:'', author:'', summary:'', cover:'', categoryId:'', published:true, featured:false, chapters:[] };
+  if (id) {
+    const s = await get(ref(db, 'novels/'+id));
+    if (s.exists()) novel = { ...novel, ...s.val() };
+  }
+  const catsSnap = await get(ref(db, 'categories'));
+  const cats = []; catsSnap.forEach(c => cats.push({ id:c.key, name:c.val().name }));
+  const m = document.getElementById('editModal');
+  m.classList.add('show');
+  m.innerHTML = `
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3>${id?'Edit':'Add'} Novel</h3>
+      <label class="label">Title</label><input id="nTitle" value="${escapeAttr(novel.title)}">
+      <br>
+      <label class="label">Author</label><input id="nAuthor" value="${escapeAttr(novel.author)}">
+      <br>
+      <label class="label">Category</label>
+      <select id="nCat"><option value="">-- none --</option>${cats.map(c=>`<option value="${c.id}" ${novel.categoryId===c.id?'selected':''}>${c.name}</option>`).join('')}</select>
+      <br>
+      <label class="label">Summary</label><textarea id="nSummary" rows="3">${escapeAttr(novel.summary)}</textarea>
+      <br>
+      <label class="label">Cover Image</label>
+      <div class="upload-zone" onclick="document.getElementById('nCoverFile').click()">📤 Upload cover (or paste URL)</div>
+      <input type="file" id="nCoverFile" accept="image/*" style="display:none" onchange="uploadNovelCover(this)">
+      <input id="nCover" value="${escapeAttr(novel.cover)}" placeholder="https://...">
+      <br>
+      <div class="row" style="margin-bottom:14px">
+        <div style="flex:0 0 auto"><label class="label">Published</label><div id="nPub" class="toggle ${novel.published!==false?'on':''}" onclick="this.classList.toggle('on')"></div></div>
+        <div style="flex:0 0 auto"><label class="label">Featured</label><div id="nFeat" class="toggle ${novel.featured?'on':''}" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <label class="label">Chapters</label>
+      <div id="chaptersWrap" style="margin-bottom:10px"></div>
+      <button class="btn btn-soft btn-sm" onclick="addChapterRow()">+ Add Chapter</button>
+      <br><br>
+      <button class="btn btn-primary" onclick="saveNovel('${id||''}')" style="width:100%">💾 Save Novel</button>
+    </div>`;
+  window._editingChapters = novel.chapters || [];
+  renderChapterRows();
+}
+
+async function uploadNovelCover(input) {
+  const file = input.files[0]; if (!file) return;
+  toast('Uploading...');
+  try {
+    const sref = sRef(storage, `covers/${Date.now()}_${file.name}`);
+    await uploadBytes(sref, file);
+    const url = await getDownloadURL(sref);
+    document.getElementById('nCover').value = url;
+    toast('Cover uploaded ✓');
+  } catch(e) { toast('Upload failed: ' + e.message); }
+}
+
+function renderChapterRows() {
+  const w = document.getElementById('chaptersWrap');
+  if (!w) return;
+  w.innerHTML = window._editingChapters.map((ch,i)=>`
+    <div style="background:#F9FAFB;padding:10px;border-radius:8px;margin-bottom:8px">
+      <div class="row" style="margin-bottom:6px">
+        <span style="font-weight:600;font-size:12px;flex:0 0 auto">Chapter ${i+1}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeChapter(${i})" style="flex:0 0 auto;margin-left:auto">✕</button>
+      </div>
+      <input placeholder="Chapter title" value="${escapeAttr(ch.title||'')}" oninput="_editingChapters[${i}].title=this.value" style="margin-bottom:6px">
+      <div class="upload-zone" onclick="document.getElementById('pdfFile_${i}').click()" style="padding:8px;margin-bottom:6px">📄 Upload PDF or paste URL</div>
+      <input type="file" id="pdfFile_${i}" accept="application/pdf" style="display:none" onchange="uploadChapterPDF(this,${i})">
+      <input placeholder="PDF URL" value="${escapeAttr(ch.pdfURL||'')}" oninput="_editingChapters[${i}].pdfURL=this.value" style="margin-bottom:6px">
+      <textarea placeholder="Or paste text content..." rows="2" oninput="_editingChapters[${i}].text=this.value" style="font-size:12px">${escapeAttr(ch.text||'')}</textarea>
+    </div>`).join('');
+}
+
+async function uploadChapterPDF(input, idx) {
+  const file = input.files[0]; if (!file) return;
+  toast('Uploading PDF...');
+  try {
+    const sref = sRef(storage, `pdfs/${Date.now()}_${file.name}`);
+    await uploadBytes(sref, file);
+    const url = await getDownloadURL(sref);
+    window._editingChapters[idx].pdfURL = url;
+    renderChapterRows();
+    toast('PDF uploaded ✓');
+  } catch(e) { toast('Upload failed: ' + e.message); }
+}
+
+function addChapterRow() { window._editingChapters.push({ title:'', pdfURL:'', text:'' }); renderChapterRows(); }
+function removeChapter(i) { window._editingChapters.splice(i,1); renderChapterRows(); }
+
+async function saveNovel(id) {
+  const data = {
+    title: document.getElementById('nTitle').value.trim(),
+    author: document.getElementById('nAuthor').value.trim(),
+    categoryId: document.getElementById('nCat').value,
+    summary: document.getElementById('nSummary').value.trim(),
+    cover: document.getElementById('nCover').value.trim(),
+    published: document.getElementById('nPub').classList.contains('on'),
+    featured: document.getElementById('nFeat').classList.contains('on'),
+    chapters: window._editingChapters || [],
+    updatedAt: Date.now()
+  };
+  if (!data.title) return toast('Title required');
+  try {
+    if (id) await update(ref(db, 'novels/'+id), data);
+    else { data.createdAt = Date.now(); data.views = 0; data.downloads = 0; await push(ref(db, 'novels'), data); }
+    toast('Novel saved ✓');
+    closeModal();
+    loadNovels();
+  } catch(e) { toast('Save failed: ' + e.message); }
+}
+
+// ==================== CATEGORIES ====================
+async function loadCats() {
+  const el = document.getElementById('catsTable');
+  const snap = await get(ref(db, 'categories'));
+  const cats = []; snap.forEach(c => cats.push({ id: c.key, ...c.val() }));
+  if (!cats.length) { el.innerHTML = '<p style="color:var(--text-soft)">No categories</p>'; return; }
+  el.innerHTML = `<table><thead><tr><th>Name</th><th>Actions</th></tr></thead><tbody>${cats.map(c=>`
+    <tr><td style="font-weight:600">${c.name}</td><td>
+      <button class="btn btn-soft btn-sm" onclick="editCat('${c.id}','${escapeAttr(c.name)}')">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="delCat('${c.id}')">Del</button>
+    </td></tr>`).join('')}</tbody></table>`;
+}
+function openCatEditor() {
+  const name = prompt('Category name:'); if (!name) return;
+  push(ref(db,'categories'), { name }).then(()=>{toast('Added ✓');loadCats();});
+}
+function editCat(id, oldName) {
+  const name = prompt('New name:', oldName); if (!name) return;
+  update(ref(db,'categories/'+id), { name }).then(()=>{toast('Updated ✓');loadCats();});
+}
+function delCat(id) {
+  if (!confirm('Delete?')) return;
+  remove(ref(db,'categories/'+id)).then(()=>{toast('Deleted');loadCats();});
+}
+
+// ==================== USERS ====================
+async function loadUsers() {
+  const el = document.getElementById('usersTable');
+  const snap = await get(ref(db, 'users'));
+  const users = []; snap.forEach(c => users.push({ id: c.key, ...c.val() }));
+  if (!users.length) { el.innerHTML = '<p style="color:var(--text-soft)">No users</p>'; return; }
+  el.innerHTML = `<div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>${users.map(u=>`
+    <tr><td>${u.name||'-'}</td><td style="font-size:11px">${u.email||'-'}</td>
+    <td><span class="chip ${u.blocked?'chip-off':'chip-on'}">${u.blocked?'Blocked':'Active'}</span></td>
+    <td><button class="btn btn-soft btn-sm" onclick="toggleBlock('${u.id}',${!u.blocked})">${u.blocked?'Unblock':'Block'}</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function toggleBlock(id, block) {
+  update(ref(db,'users/'+id), { blocked: block }).then(()=>{toast(block?'Blocked':'Unblocked');loadUsers();});
+}
+
+// ==================== CHAT ====================
+async function loadChat() {
+  const el = document.getElementById('chatTable');
+  const snap = await get(ref(db, 'communityChat'));
+  const msgs = []; snap.forEach(c => msgs.push({ id: c.key, ...c.val() }));
+  msgs.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if (!msgs.length) { el.innerHTML = '<p style="color:var(--text-soft)">No messages</p>'; return; }
+  el.innerHTML = `<table><thead><tr><th>User</th><th>Message</th><th>Action</th></tr></thead><tbody>${msgs.map(m=>`
+    <tr><td style="font-size:11px">${m.userName||'-'}</td><td style="font-size:12px">${escapeAttr(m.text||'')}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="delMsg('${m.id}')">Del</button></td></tr>`).join('')}</tbody></table>`;
+}
+function delMsg(id) { remove(ref(db,'communityChat/'+id)).then(()=>loadChat()); }
+function clearChat() { if(confirm('Clear ALL chat?')) set(ref(db,'communityChat'), null).then(()=>{toast('Cleared');loadChat();}); }
+
+// ==================== REVIEWS ====================
+async function loadReviews() {
+  const el = document.getElementById('reviewsTable');
+  const snap = await get(ref(db, 'reviews'));
+  const rows = [];
+  snap.forEach(novel => novel.forEach(r => rows.push({ novelId: novel.key, reviewId: r.key, ...r.val() })));
+  if (!rows.length) { el.innerHTML = '<p style="color:var(--text-soft)">No reviews</p>'; return; }
+  el.innerHTML = `<table><thead><tr><th>Novel</th><th>User</th><th>Rating</th><th>Text</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`
+    <tr><td style="font-size:11px">${r.novelId.slice(-8)}</td><td>${r.userName||'-'}</td><td>${'⭐'.repeat(r.rating||0)}</td><td style="font-size:12px">${escapeAttr((r.text||'').slice(0,50))}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="delReview('${r.novelId}','${r.reviewId}')">Del</button></td></tr>`).join('')}</tbody></table>`;
+}
+function delReview(nid, rid) { remove(ref(db,'reviews/'+nid+'/'+rid)).then(()=>{toast('Deleted');loadReviews();}); }
+
+// ==================== SETTINGS ====================
+let waEnabled = false;
+async function loadAllSettings() {
+  try {
+    const s = await get(ref(db, 'settings'));
+    const st = s.exists() ? s.val() : {};
+    document.getElementById('waToggle').classList.toggle('on', !!st.waPopupEnabled);
+    waEnabled = !!st.waPopupEnabled;
+    document.getElementById('waLink').value = st.waLink || '';
+    document.getElementById('waTitleEn').value = st.waTitleEn || '';
+    document.getElementById('waTitleUr').value = st.waTitleUr || '';
+    document.getElementById('waMsgEn').value = st.waMsgEn || '';
+    document.getElementById('waMsgUr').value = st.waMsgUr || '';
+    document.getElementById('maintToggle').classList.toggle('on', !!st.maintenanceMode);
+    document.getElementById('chatToggle').classList.toggle('on', st.chatEnabled !== false);
+    document.getElementById('signupToggle').classList.toggle('on', st.signupEnabled !== false);
+
+    const c = await get(ref(db, 'config'));
+    const cfg = c.exists() ? c.val() : {};
+    document.getElementById('cfgAppName').value = cfg.appName || '';
+    document.getElementById('cfgTagline').value = cfg.tagline || '';
+    document.getElementById('cfgLogo').value = cfg.logo || '';
+    document.getElementById('cfgFavicon').value = cfg.favicon || '';
+    document.getElementById('cfgPrimary').value = cfg.primaryColor || '#7C3AED';
+
+    const p = await get(ref(db, 'pages'));
+    const pages = p.exists() ? p.val() : {};
+    document.getElementById('pageAboutEn').value = pages.about?.contentEn || '';
+    document.getElementById('pageAboutUr').value = pages.about?.contentUr || '';
+    document.getElementById('pageContactEn').value = pages.contact?.contentEn || '';
+    document.getElementById('pageContactUr').value = pages.contact?.contentUr || '';
+    document.getElementById('pagePrivacyEn').value = pages.privacy?.contentEn || '';
+    document.getElementById('pagePrivacyUr').value = pages.privacy?.contentUr || '';
+  } catch(e) { console.error(e); }
+}
+
+function toggleWa() { waEnabled = !waEnabled; document.getElementById('waToggle').classList.toggle('on', waEnabled); }
+
+async function saveWa() {
+  try {
+    await update(ref(db,'settings'), {
+      waPopupEnabled: waEnabled,
+      waLink: document.getElementById('waLink').value.trim(),
+      waTitleEn: document.getElementById('waTitleEn').value.trim(),
+      waTitleUr: document.getElementById('waTitleUr').value.trim(),
+      waMsgEn: document.getElementById('waMsgEn').value.trim(),
+      waMsgUr: document.getElementById('waMsgUr').value.trim()
+    });
+    toast('Saved ✓');
+  } catch(e) { toast('Save failed: ' + e.message); }
+}
+
+async function saveBranding() {
+  try {
+    await set(ref(db,'config'), {
+      appName: document.getElementById('cfgAppName').value.trim(),
+      tagline: document.getElementById('cfgTagline').value.trim(),
+      logo: document.getElementById('cfgLogo').value.trim(),
+      favicon: document.getElementById('cfgFavicon').value.trim(),
+      primaryColor: document.getElementById('cfgPrimary').value.trim()
+    });
+    toast('Branding saved ✓');
+  } catch(e) { toast('Save failed: ' + e.message); }
+}
+
+async function savePages() {
+  try {
+    await set(ref(db,'pages'), {
+      about: { contentEn: document.getElementById('pageAboutEn').value, contentUr: document.getElementById('pageAboutUr').value },
+      contact: { contentEn: document.getElementById('pageContactEn').value, contentUr: document.getElementById('pageContactUr').value },
+      privacy: { contentEn: document.getElementById('pagePrivacyEn').value, contentUr: document.getElementById('pagePrivacyUr').value }
+    });
+    toast('Pages saved ✓');
+  } catch(e) { toast('Save failed: ' + e.message); }
+}
+
+async function sendNotification() {
+  const title = document.getElementById('notifTitle').value.trim();
+  const message = document.getElementById('notifMsg').value.trim();
+  if (!title || !message) return toast('Title and message required');
+  try {
+    await push(ref(db,'notifications'), { title, message, createdAt: Date.now() });
+    toast('Sent ✓');
+    document.getElementById('notifTitle').value = '';
+    document.getElementById('notifMsg').value = '';
+    loadNotifHistory();
+  } catch(e) { toast('Send failed: ' + e.message); }
+}
+async function loadNotifHistory() {
+  const el = document.getElementById('notifHistory');
+  const snap = await get(ref(db, 'notifications'));
+  const items = []; snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+  items.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  el.innerHTML = items.length ? items.map(n=>`
+    <div style="padding:10px;border-bottom:1px solid var(--border)">
+      <div style="font-weight:600;font-size:13px">${n.title}</div>
+      <div style="font-size:12px;color:var(--text-soft)">${n.message}</div>
+      <button class="btn btn-danger btn-sm" style="margin-top:6px" onclick="delNotif('${n.id}')">Delete</button>
+    </div>`).join('') : '<p style="color:var(--text-soft);font-size:13px">No notifications</p>';
+}
+function delNotif(id) { remove(ref(db,'notifications/'+id)).then(()=>loadNotifHistory()); }
+
+async function saveSettings() {
+  try {
+    await update(ref(db,'settings'), {
+      maintenanceMode: document.getElementById('maintToggle').classList.contains('on'),
+      chatEnabled: document.getElementById('chatToggle').classList.contains('on'),
+      signupEnabled: document.getElementById('signupToggle').classList.contains('on')
+    });
+    toast('Settings saved ✓');
+  } catch(e) { toast('Save failed: ' + e.message); }
+}
+
+function closeModal() { document.getElementById('editModal').classList.remove('show'); }
+function escapeAttr(s) { return String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+async function logoutAdmin() { await signOut(auth); location.reload(); }
+
+// expose
+Object.assign(window, {
+  attemptLogin, showSection, openNovelEditor, saveNovel, deleteNovel,
+  addChapterRow, removeChapter, uploadNovelCover, uploadChapterPDF,
+  openCatEditor, editCat, delCat, toggleBlock,
+  delMsg, clearChat, delReview, toggleWa, saveWa, saveBranding,
+  savePages, sendNotification, delNotif, saveSettings, closeModal, logoutAdmin
+});
+window._editingChapters = [];
+
+// ==================== INIT ====================
+renderLogin();
+</script>
+</body>
+</html>
